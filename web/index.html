@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Book Scraper & Analyzer Dashboard</title>
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i class="fa-solid fa-book-open brand-icon"></i>
+                <div class="brand-text">
+                    <h1>BookScraper</h1>
+                    <span>Analytics Suite</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" data-tab="dashboard" id="nav-btn-dashboard">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-btn" data-tab="books" id="nav-btn-books">
+                    <i class="fa-solid fa-database"></i>
+                    <span>Books Explorer</span>
+                </button>
+                <button class="nav-btn" data-tab="plots" id="nav-btn-plots">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Visualizations</span>
+                </button>
+                <button class="nav-btn" data-tab="queries" id="nav-btn-queries">
+                    <i class="fa-solid fa-terminal"></i>
+                    <span>Pandas Queries</span>
+                </button>
+                <button class="nav-btn" data-tab="sqlite" id="nav-btn-sqlite">
+                    <i class="fa-solid fa-server"></i>
+                    <span>SQLite Inspector</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="status-dot online"></span>
+                    <span class="status-text">Server: Online</span>
+                </div>
+                <div class="author-tag">By Nikhil Kumar</div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="app-header">
+                <div class="header-title">
+                    <h2 id="current-tab-title">Dashboard Overview</h2>
+                    <p id="current-tab-subtitle">Welcome to the advanced web interface for your scraper.</p>
+                </div>
+                <div class="header-actions">
+                    <button class="action-btn" id="theme-toggle" title="Toggle Light/Dark Mode">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                    <button class="action-btn primary-glow" id="btn-quick-scrape" title="Start Scraping Session">
+                        <i class="fa-solid fa-play"></i> Scrape
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dynamic Tab Content Sections -->
+            <div class="tab-content-container">
+                
+                <!-- 1. DASHBOARD TAB -->
+                <section class="tab-pane active" id="pane-dashboard">
+                    <!-- Stats Grid -->
+                    <div class="metrics-grid">
+                        <div class="metric-card glass-panel count-glow">
+                            <div class="metric-icon"><i class="fa-solid fa-book"></i></div>
+                            <div class="metric-info">
+                                <h3>Total Books</h3>
+                                <p class="metric-value" id="stat-total-books">-</p>
+                                <span class="metric-trend"><i class="fa-solid fa-file-csv"></i> Cached from CSV</span>
+                            </div>
+                        </div>
+                        <div class="metric-card glass-panel price-glow">
+                            <div class="metric-icon"><i class="fa-solid fa-tags"></i></div>
+                            <div class="metric-info">
+                                <h3>Avg Book Price</h3>
+                                <p class="metric-value" id="stat-avg-price">-</p>
+                                <span class="metric-trend"><i class="fa-solid fa-sterling-sign"></i> Pounds Sterling</span>
+                            </div>
+                        </div>
+                        <div class="metric-card glass-panel category-glow">
+                            <div class="metric-icon"><i class="fa-solid fa-layer-group"></i></div>
+                            <div class="metric-info">
+                                <h3>Categories</h3>
+                                <p class="metric-value" id="stat-categories">-</p>
+                                <span class="metric-trend">Unique genres</span>
+                            </div>
+                        </div>
+                        <div class="metric-card glass-panel stock-glow">
+                            <div class="metric-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
+                            <div class="metric-info">
+                                <h3>Out of Stock</h3>
+                                <p class="metric-value" id="stat-out-of-stock">-</p>
+                                <span class="metric-trend text-red" id="stat-out-of-stock-pct">0% unavailable</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Dashboard Modules -->
+                    <div class="dashboard-row">
+                        <!-- Scraper Controller Module -->
+                        <div class="dashboard-col glass-panel flex-2">
+                            <div class="panel-header">
+                                <h3><i class="fa-solid fa-sliders"></i> Scrape Live Data</h3>
+                                <span class="badge warning">Scrapes books.toscrape.com</span>
+                            </div>
+                            <div class="scraper-controls">
+                                <p class="control-desc">Configure the scraper page depth. Each page contains 20 books. Live status will print to the console below.</p>
+                                <div class="form-group">
+                                    <label for="input-scrape-pages">Scrape Depth (Pages): <span id="lbl-scrape-pages">5</span></label>
+                                    <input type="range" id="input-scrape-pages" min="1" max="50" value="5" class="custom-slider">
+                                </div>
+                                <div class="btn-group">
+                                    <button class="btn btn-primary" id="btn-run-scraper">
+                                        <i class="fa-solid fa-rocket"></i> Run Scraper
+                                    </button>
+                                    <button class="btn btn-secondary" id="btn-run-plots">
+                                        <i class="fa-solid fa-arrows-rotate"></i> Re-generate Plots
+                                    </button>
+                                    <button class="btn btn-outline" id="btn-clear-logs">
+                                        <i class="fa-solid fa-trash-can"></i> Clear Console
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Logs Console Terminal -->
+                            <div class="terminal-container">
+                                <div class="terminal-header">
+                                    <div class="terminal-dots">
+                                        <span class="dot red"></span>
+                                        <span class="dot yellow"></span>
+                                        <span class="dot green"></span>
+                                    </div>
+                                    <span class="terminal-title">Scraper Process Terminal</span>
+                                    <div class="terminal-actions">
+                                        <span class="terminal-status" id="scraper-status-badge">Idle</span>
+                                    </div>
+                                </div>
+                                <div class="terminal-body" id="scraper-console">
+                                    <div class="log-line system">Terminal initialized. Dashboard connected to background runner. Ready to scrape.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mini database overview & Quick Info -->
+                        <div class="dashboard-col glass-panel flex-1">
+                            <div class="panel-header">
+                                <h3><i class="fa-solid fa-circle-info"></i> Project Details</h3>
+                            </div>
+                            <div class="info-list">
+                                <div class="info-item">
+                                    <div class="info-label">Author</div>
+                                    <div class="info-value">Nikhil Kumar</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Base Target URL</div>
+                                    <div class="info-value"><a href="https://books.toscrape.com/" target="_blank" class="accent-link">books.toscrape.com</a></div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Database File</div>
+                                    <div class="info-value">books.db (SQLite)</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Dataset File</div>
+                                    <div class="info-value">books.csv (CSV format)</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Data Visualizations</div>
+                                    <div class="info-value">10 Matplotlib Charts</div>
+                                </div>
+                            </div>
+                            
+                            <div class="quick-tips-box">
+                                <h4><i class="fa-solid fa-lightbulb text-gold"></i> Quick Tip</h4>
+                                <p>To analyze the scraped books, head over to the <strong>Pandas Queries</strong> tab. There you will find 40 pre-compiled analytics questions demonstrating data cleaning, aggregations, transformations, and sorting techniques.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. BOOKS EXPLORER TAB -->
+                <section class="tab-pane" id="pane-books">
+                    <div class="table-view-container glass-panel">
+                        <!-- Filters Header -->
+                        <div class="table-filters-bar">
+                            <div class="search-input-wrapper">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="filter-search" placeholder="Search title, category or description...">
+                            </div>
+                            
+                            <div class="select-filters">
+                                <select id="filter-category" class="custom-select">
+                                    <option value="">All Categories</option>
+                                </select>
+                                
+                                <select id="filter-rating" class="custom-select">
+                                    <option value="">All Ratings</option>
+                                    <option value="5">⭐⭐⭐⭐⭐ (5 Stars)</option>
+                                    <option value="4">⭐⭐⭐⭐ (4 Stars)</option>
+                                    <option value="3">⭐⭐⭐ (3 Stars)</option>
+                                    <option value="2">⭐⭐ (2 Stars)</option>
+                                    <option value="1">⭐ (1 Star)</option>
+                                </select>
+
+                                <select id="filter-availability" class="custom-select">
+                                    <option value="">All Stock</option>
+                                    <option value="instock">In Stock</option>
+                                    <option value="outofstock">Out of Stock</option>
+                                </select>
+                            </div>
+                            
+                            <button class="btn btn-outline" id="btn-reset-filters">
+                                <i class="fa-solid fa-filter-circle-xmark"></i> Clear Filters
+                            </button>
+                        </div>
+
+                        <!-- Data Table -->
+                        <div class="table-responsive">
+                            <table class="data-table" id="books-data-table">
+                                <thead>
+                                    <tr>
+                                        <th data-sort="Title" class="sortable asc">Book Title <i class="fa-solid fa-sort"></i></th>
+                                        <th data-sort="Category" class="sortable">Category <i class="fa-solid fa-sort"></i></th>
+                                        <th data-sort="Price" class="sortable">Price <i class="fa-solid fa-sort"></i></th>
+                                        <th data-sort="Rating" class="sortable">Rating <i class="fa-solid fa-sort"></i></th>
+                                        <th data-sort="Availability" class="sortable">Availability <i class="fa-solid fa-sort"></i></th>
+                                        <th>Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="books-table-body">
+                                    <tr>
+                                        <td colspan="6" class="table-loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading books dataset...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination Footer -->
+                        <div class="table-pagination-bar">
+                            <div class="pagination-info">
+                                Showing <span id="pagination-start">0</span> to <span id="pagination-end">0</span> of <span id="pagination-total">0</span> entries
+                            </div>
+                            <div class="pagination-controls">
+                                <button class="page-btn" id="btn-page-first" disabled><i class="fa-solid fa-angles-left"></i></button>
+                                <button class="page-btn" id="btn-page-prev" disabled><i class="fa-solid fa-angle-left"></i></button>
+                                <span class="page-indicator">Page <span id="current-page-num">1</span> of <span id="total-page-num">1</span></span>
+                                <button class="page-btn" id="btn-page-next" disabled><i class="fa-solid fa-angle-right"></i></button>
+                                <button class="page-btn" id="btn-page-last" disabled><i class="fa-solid fa-angles-right"></i></button>
+                            </div>
+                            <div class="pagination-limit">
+                                <label for="select-page-limit">Per Page:</label>
+                                <select id="select-page-limit" class="custom-select-small">
+                                    <option value="10">10</option>
+                                    <option value="25" selected>25</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. VISUALIZATIONS (PLOTS) TAB -->
+                <section class="tab-pane" id="pane-plots">
+                    <div class="plots-instructions-box glass-panel">
+                        <div>
+                            <h3><i class="fa-solid fa-chart-line text-purple"></i> Data Visualizations</h3>
+                            <p>Here are the Matplotlib plots generated by `matplotlib_plots.py` based on the current CSV data. Click on any plot to zoom and view it in detail.</p>
+                        </div>
+                        <button class="btn btn-primary" id="btn-refresh-plots">
+                            <i class="fa-solid fa-sync"></i> Refresh Graphs
+                        </button>
+                    </div>
+
+                    <div class="plots-grid" id="plots-container">
+                        <!-- Plot cards will be inserted dynamically here -->
+                        <div class="plot-placeholder">Loading charts gallery...</div>
+                    </div>
+                </section>
+
+                <!-- 4. PANDAS QUERIES TAB -->
+                <section class="tab-pane" id="pane-queries">
+                    <div class="queries-container">
+                        <div class="queries-sidebar glass-panel">
+                            <div class="queries-sidebar-header">
+                                <h3><i class="fa-solid fa-list-check"></i> Queries (1-40)</h3>
+                                <p>Select a query to see the Pandas execution output.</p>
+                            </div>
+                            <div class="queries-search">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="query-search" placeholder="Search queries...">
+                            </div>
+                            <div class="queries-list" id="queries-list-items">
+                                <!-- Query items injected dynamically -->
+                            </div>
+                        </div>
+
+                        <div class="query-viewer-main glass-panel">
+                            <div id="query-viewer-empty" class="query-viewer-empty-state">
+                                <i class="fa-solid fa-terminal large-icon"></i>
+                                <h3>No Query Selected</h3>
+                                <p>Select an analytical query from the sidebar list to inspect the python code, execution logic, and outputs parsed dynamically.</p>
+                            </div>
+                            
+                            <div id="query-viewer-details" class="query-details-wrapper hidden">
+                                <div class="query-view-header">
+                                    <div class="query-meta">
+                                        <span class="badge primary" id="view-query-id">Query #</span>
+                                        <h3 id="view-query-title">Query Title</h3>
+                                    </div>
+                                    <p class="query-desc" id="view-query-desc">Description of the query goes here.</p>
+                                </div>
+
+                                <div class="query-code-section">
+                                    <div class="code-header">
+                                        <span><i class="fa-brands fa-python"></i> python_queries.py</span>
+                                        <button class="btn-copy-code" id="btn-copy-query-code"><i class="fa-regular fa-copy"></i> Copy</button>
+                                    </div>
+                                    <pre><code id="view-query-code"># code snippet</code></pre>
+                                </div>
+
+                                <div class="query-output-section">
+                                    <h4><i class="fa-solid fa-square-poll-horizontal"></i> Execution Result</h4>
+                                    <div class="query-output-box" id="view-query-output">
+                                        <!-- Output values or tables go here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. SQLITE INSPECTOR TAB -->
+                <section class="tab-pane" id="pane-sqlite">
+                    <div class="sqlite-grid">
+                        <div class="sqlite-col glass-panel">
+                            <div class="panel-header">
+                                <h3><i class="fa-solid fa-circle-nodes"></i> SQLite Schema Information</h3>
+                            </div>
+                            <div class="sqlite-status-box">
+                                <div class="sqlite-meta-item">
+                                    <span class="meta-lbl">Database Status:</span>
+                                    <span class="meta-val" id="db-info-exists">Checking...</span>
+                                </div>
+                                <div class="sqlite-meta-item">
+                                    <span class="meta-lbl">Table Name:</span>
+                                    <span class="meta-val text-green font-code">books</span>
+                                </div>
+                                <div class="sqlite-meta-item">
+                                    <span class="meta-lbl">Total SQLite Records:</span>
+                                    <span class="meta-val" id="db-info-records">-</span>
+                                </div>
+                            </div>
+
+                            <div class="schema-table-wrapper">
+                                <h4>Database Columns Configuration:</h4>
+                                <table class="schema-table">
+                                    <thead>
+                                        <tr>
+                                            <th>CID</th>
+                                            <th>Column Name</th>
+                                            <th>Data Type</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="db-info-schema-body">
+                                        <tr>
+                                            <td colspan="3" class="table-loading">No schema loaded.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="sqlite-col glass-panel flex-2">
+                            <div class="panel-header">
+                                <h3><i class="fa-solid fa-code"></i> Direct SQLite Database Query Inspector</h3>
+                                <span class="badge info">Read-only connection</span>
+                            </div>
+                            <p class="control-desc">Use SQL query syntax on the sqlite database. The tables schema is defined on the left.</p>
+                            
+                            <div class="sql-terminal-box">
+                                <div class="sql-input-area">
+                                    <textarea id="sql-input-query" placeholder="SELECT title, price, category FROM books WHERE rating = 'Five' AND price LIKE '%50%' LIMIT 5;"></textarea>
+                                </div>
+                                <div class="sql-actions">
+                                    <button class="btn btn-primary" id="btn-run-sql"><i class="fa-solid fa-play"></i> Execute SQL Statement</button>
+                                    <button class="btn btn-outline" id="btn-reset-sql"><i class="fa-solid fa-rotate-left"></i> Reset SQL</button>
+                                </div>
+                            </div>
+
+                            <div class="sql-output-wrapper">
+                                <h4>Query Result:</h4>
+                                <div id="sql-output-error" class="sql-error-box hidden">Error detail here</div>
+                                <div class="sql-result-table-container">
+                                    <table class="data-table" id="sql-result-table">
+                                        <thead>
+                                            <tr id="sql-result-header">
+                                                <th>Result columns will display here</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="sql-result-body">
+                                            <tr>
+                                                <td class="table-placeholder">Run an SQL query above to see outputs.</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Book Details Drawer -->
+    <div class="details-drawer-overlay hidden" id="book-details-drawer">
+        <div class="details-drawer glass-panel">
+            <div class="drawer-header">
+                <h3>Book Details Inspector</h3>
+                <button class="close-drawer-btn" id="btn-close-drawer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="drawer-content" id="book-drawer-content">
+                <!-- Content generated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Lightbox Modal for Plots -->
+    <div class="lightbox-overlay hidden" id="lightbox-modal">
+        <div class="lightbox-container">
+            <button class="lightbox-close" id="btn-close-lightbox"><i class="fa-solid fa-xmark"></i></button>
+            <img id="lightbox-image" src="" alt="Plot Zoom View">
+            <div id="lightbox-caption">Plot Title</div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
